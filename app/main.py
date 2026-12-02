@@ -55,12 +55,12 @@ class ChatRequest(BaseModel):
 
 
 class LeadCreateRequest(BaseModel):
-    name: str = Field(..., min_length=2, max_length=100)
+    name: str = Field(..., min_length=1, max_length=100)
     email: str = Field(..., min_length=5, max_length=120)
     phone: str = Field(default="", max_length=30)
     organization: str = Field(default="", max_length=120)
     interest: str = Field(..., min_length=2, max_length=120)
-    message: str = Field(..., min_length=3, max_length=2000)
+    message: str = Field(..., min_length=1, max_length=2000)
     source: str = Field(default="website_form", max_length=40)
 
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Codenixia — Code to Cosmic Intelligence | AI Course &amp; Admissions Assistant</title>
+  <title>Codenixia — Code to Cosmic Intelligence | AI Course &amp; Admissions Portal</title>
   <style>
     :root {
       --navy: #0b2c5f;
@@ -26,7 +26,8 @@
       --err-text: #b91c1c;
       --err-border: #fecaca;
       --radius: 12px;
-      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
@@ -40,20 +41,23 @@
       -webkit-font-smoothing: antialiased;
       position: relative;
       overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Subtle live animated ambient background across the page */
+    /* Subtle live ambient background */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(600px circle at 12% 18%, rgba(29, 78, 216, 0.08), transparent 60%),
-        radial-gradient(520px circle at 88% 24%, rgba(14, 165, 233, 0.08), transparent 60%),
-        radial-gradient(620px circle at 50% 88%, rgba(11, 44, 95, 0.07), transparent 65%);
+        radial-gradient(640px circle at 10% 15%, rgba(29, 78, 216, 0.08), transparent 60%),
+        radial-gradient(560px circle at 90% 20%, rgba(14, 165, 233, 0.08), transparent 60%),
+        radial-gradient(660px circle at 50% 90%, rgba(11, 44, 95, 0.07), transparent 65%);
       background-size: 140% 140%;
-      animation: ambientShift 16s ease-in-out infinite alternate;
+      animation: ambientShift 18s ease-in-out infinite alternate;
     }
 
     @keyframes ambientShift {
@@ -62,9 +66,10 @@
       100% { background-position: 20% 80%; }
     }
 
-    /* Header */
+    /* Header & View Switcher */
     .site-header {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -74,7 +79,7 @@
     .header-inner {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -88,6 +93,7 @@
       gap: 12px;
       text-decoration: none;
       color: var(--navy);
+      cursor: pointer;
     }
 
     .brand-mark {
@@ -105,35 +111,102 @@
     .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; display: block; }
     .brand-tag { font-size: 11.5px; color: var(--muted); display: block; }
 
-    .nav-links {
+    .nav-group {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-2);
-      font-size: 13.5px;
-      font-weight: 600;
+    .view-nav {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
     }
 
-    .nav-links a:hover { color: var(--blue); }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover { color: var(--navy); background: rgba(29, 78, 216, 0.06); }
+
+    .nav-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(11, 44, 95, 0.22);
+    }
 
     .admin-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 8px 13px;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
-      background: var(--subtle);
-      color: var(--text) !important;
-      font-size: 12.5px !important;
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
-    .admin-link:hover { border-color: var(--navy); background: #fff; }
+    .admin-link:hover { border-color: var(--navy); transform: translateY(-1px); }
+
+    /* Page View Switching & Natural Transitions */
+    .main-shell {
+      flex: 1;
+      width: 100%;
+    }
+
+    .page-view {
+      display: none;
+      opacity: 0;
+    }
+
+    .page-view.active {
+      display: block;
+      animation: pageEnter 0.36s var(--ease-out) forwards;
+    }
+
+    .page-view.leaving {
+      display: block;
+      animation: pageLeave 0.18s ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pageLeave {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.995);
+      }
+    }
 
     /* Hero Banner with Live Animated Network Canvas */
     .hero {
@@ -143,7 +216,7 @@
       background-size: 200% 200%;
       animation: heroGradient 12s ease infinite;
       color: #ffffff;
-      padding: 44px 24px 48px;
+      padding: 46px 24px 50px;
     }
 
     @keyframes heroGradient {
@@ -197,16 +270,47 @@
 
     .hero p {
       margin: 0;
-      color: rgba(255, 255, 255, 0.84);
+      color: rgba(255, 255, 255, 0.85);
       max-width: 640px;
       font-size: 15px;
     }
 
-    .hero-metrics {
+    .hero-actions {
+      margin-top: 18px;
       display: flex;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
     }
+
+    .hero-btn-primary {
+      background: #ffffff;
+      color: var(--navy);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .hero-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
+
+    .hero-btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .hero-btn-ghost:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .hero-metrics { display: flex; gap: 14px; flex-wrap: wrap; }
 
     .hero-stat {
       background: rgba(255, 255, 255, 0.1);
@@ -219,48 +323,46 @@
     .hero-stat strong { display: block; font-size: 20px; }
     .hero-stat span { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
 
-    /* Main Content */
-    .main {
+    /* Container */
+    .container {
       max-width: 1180px;
       margin: 0 auto;
       padding: 28px 24px 56px;
     }
 
-    /* Programs Strip */
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
 
-    .section-head h2 { margin: 0; font-size: 19px; color: var(--navy); }
+    .section-head h2 { margin: 0; font-size: 20px; color: var(--navy); }
     .section-head p { margin: 0; font-size: 13.5px; color: var(--muted); }
 
     .program-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 28px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
     }
 
     @media (max-width: 960px) { .program-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .program-grid { grid-template-columns: 1fr; } }
 
     .program-card {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      gap: 12px;
+      transition: transform 0.22s var(--ease-out), box-shadow 0.22s ease, border-color 0.22s ease;
     }
 
     .program-card:hover {
@@ -280,32 +382,50 @@
       width: fit-content;
     }
 
-    .program-card h3 { margin: 0; font-size: 15px; color: var(--text); }
-    .program-card p { margin: 0; font-size: 12.5px; color: var(--text-2); }
-    .program-price { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .program-card h3 { margin: 8px 0 6px; font-size: 15.5px; color: var(--text); }
+    .program-card p { margin: 0; font-size: 13px; color: var(--text-2); }
+    .program-price { font-size: 13.5px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .ask-course-btn {
+      flex: 1;
       background: var(--subtle);
       border: 1px solid var(--border-strong);
       color: var(--navy);
       border-radius: 7px;
-      padding: 7px 11px;
+      padding: 8px 10px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: 0.15s ease;
     }
 
     .ask-course-btn:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
 
-    /* Workspace Split: AI Assistant + Application / Consultation Form */
-    .workspace {
+    .apply-course-btn {
+      background: var(--blue);
+      border: 1px solid var(--blue);
+      color: #fff;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .apply-course-btn:hover { background: var(--blue-hover); }
+
+    /* Workspace Layout */
+    .split-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.35fr 0.65fr;
       gap: 22px;
       align-items: start;
     }
 
-    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .split-grid { grid-template-columns: 1fr; } }
 
     .card {
       background: rgba(255, 255, 255, 0.96);
@@ -314,16 +434,6 @@
       border-radius: 14px;
       box-shadow: var(--shadow);
       padding: 22px;
-      transition: box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-
-    .card:hover {
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-    }
-
-    @keyframes msgPop {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .card-header {
@@ -336,7 +446,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .card-header h2 { margin: 0; font-size: 17px; color: var(--navy); }
+    .card-header h2 { margin: 0; font-size: 17.5px; color: var(--navy); }
     .card-header p { margin: 3px 0 0; font-size: 13px; color: var(--text-2); }
 
     .btn {
@@ -376,7 +486,7 @@
     .chip:hover { background: #dbeafe; }
 
     .chat-box {
-      height: 400px;
+      height: 430px;
       overflow-y: auto;
       background: var(--subtle);
       border: 1px solid var(--border);
@@ -388,33 +498,20 @@
       margin-bottom: 12px;
     }
 
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .msg { max-width: 85%; display: flex; flex-direction: column; gap: 4px; animation: msgPop 0.2s ease-out; }
     .msg-user { align-self: flex-end; align-items: flex-end; }
     .msg-assistant { align-self: flex-start; align-items: flex-start; }
 
-    .msg-bubble {
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      white-space: pre-wrap;
-    }
-
+    .msg-bubble { padding: 11px 14px; border-radius: 12px; font-size: 13.5px; white-space: pre-wrap; }
     .msg-user .msg-bubble { background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
-    .msg-assistant .msg-bubble {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 3px;
-    }
+    .msg-assistant .msg-bubble { background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
 
-    .msg-meta {
-      font-size: 11.5px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .msg-meta { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .chat-cta-btn {
       background: var(--ok-bg);
@@ -445,8 +542,14 @@
     .chat-composer { display: flex; gap: 8px; }
     .chat-composer input { flex: 1; }
 
-    /* Form */
-    .form-stack { display: flex; flex-direction: column; gap: 12px; }
+    /* Sidebar Cards */
+    .info-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .info-item { padding: 12px; border-radius: 10px; background: var(--subtle); border: 1px solid var(--border); }
+    .info-item strong { display: block; font-size: 13px; color: var(--navy); margin-bottom: 2px; }
+    .info-item span { font-size: 12.5px; color: var(--text-2); }
+
+    /* Forms */
+    .form-stack { display: flex; flex-direction: column; gap: 13px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
 
@@ -491,8 +594,9 @@
     /* Footer */
     .site-footer {
       max-width: 1180px;
+      width: 100%;
       margin: 0 auto;
-      padding: 20px 24px 36px;
+      padding: 18px 24px 32px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -508,9 +612,10 @@
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/">
+      <a class="brand" data-view="programs">
         <div class="brand-mark">CX</div>
         <div>
           <span class="brand-name">Codenixia</span>
@@ -518,201 +623,314 @@
         </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#programs">Programs</a>
-        <a href="#assistant">AI Counselor</a>
-        <a href="#apply">Apply / Contact</a>
+      <div class="nav-group">
+        <nav class="view-nav" aria-label="Primary pages">
+          <button class="nav-btn active" type="button" data-view="programs">Programs &amp; Internships</button>
+          <button class="nav-btn" type="button" data-view="counselor">AI Counselor</button>
+          <button class="nav-btn" type="button" data-view="apply">Apply &amp; Contact</button>
+        </nav>
         <a class="admin-link" href="/admin">&#128274; Admin Portal</a>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <section class="hero">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <div>
-        <div class="hero-kicker">
-          <span class="dot"></span>
-          <span id="ai-status-text">Codenixia AI Counselor Online</span>
+  <main class="main-shell">
+    <!-- ==================== VIEW 1: PROGRAMS & INTERNSHIPS ==================== -->
+    <section id="view-programs" class="page-view active">
+      <div class="hero">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <div>
+            <div class="hero-kicker">
+              <span class="dot"></span>
+              <span id="ai-status-text">Codenixia AI Counselor Online</span>
+            </div>
+            <h1>Transforming Engineers into Future-Ready Professionals with AI, Cloud &amp; DevOps</h1>
+            <p>
+              Powered by Rostris Verse Private Limited (Pune &amp; Bengaluru). Explore our hands-on
+              courses, 45-day free foundation internships, and 6-month job-ready cohorts.
+            </p>
+            <div class="hero-actions">
+              <button class="hero-btn-primary" type="button" onclick="navigateTo('counselor')">
+                Talk to AI Counselor &rarr;
+              </button>
+              <button class="hero-btn-ghost" type="button" onclick="navigateTo('apply')">
+                Apply / Request Brochure
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-stat">
+              <strong>25+ Yrs</strong>
+              <span>Corporate Training</span>
+            </div>
+            <div class="hero-stat">
+              <strong>8 Domains</strong>
+              <span>AI, Cloud &amp; DevOps</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Pune &amp; BLR</strong>
+              <span>Live + Hybrid</span>
+            </div>
+          </div>
         </div>
-        <h1>Transforming Engineers into Future-Ready Professionals with AI, Cloud &amp; DevOps</h1>
-        <p>
-          Explore Codenixia's 45-day foundation internships, 6-month job-ready cohorts, and corporate
-          automation programs. Chat with our AI Counselor or request a personalized callback below.
-        </p>
       </div>
-      <div class="hero-metrics">
-        <div class="hero-stat">
-          <strong>25+ Yrs</strong>
-          <span>Corporate Training</span>
+
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Featured Programs &amp; Internships</h2>
+            <p>Select any program to ask the AI Counselor or pre-fill your application.</p>
+          </div>
         </div>
-        <div class="hero-stat">
-          <strong>8 Tracks</strong>
-          <span>AI, Cloud &amp; DevOps</span>
+
+        <div class="program-grid">
+          <article class="program-card">
+            <div>
+              <span class="program-tag">Internship Program</span>
+              <h3>AI / LLM / Automation Internship</h3>
+              <p>Build Gemini chatbots, RAG pipelines, automated workflows, and cloud-deployed apps.</p>
+            </div>
+            <div>
+              <div class="program-price">Live Cohort &bull; Capstone Project</div>
+              <div class="card-actions">
+                <button class="ask-course-btn" type="button" data-track="AI / LLM / Automation Internship" data-q="Tell me about the AI / LLM / Automation Internship Program">Ask AI</button>
+                <button class="apply-course-btn" type="button" data-track="AI / LLM / Automation Internship">Apply</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card">
+            <div>
+              <span class="program-tag">45-Day Free Track</span>
+              <h3>45-Day Foundation Internships</h3>
+              <p>Beginner-friendly live tracks in IT &amp; Cloud, Web Development, or Digital Marketing.</p>
+            </div>
+            <div>
+              <div class="program-price">Free Track &bull; Certificate</div>
+              <div class="card-actions">
+                <button class="ask-course-btn" type="button" data-track="45-Day Free Internship (Cloud / Web / Marketing)" data-q="How do I join the 45-day free internship?">Ask AI</button>
+                <button class="apply-course-btn" type="button" data-track="45-Day Free Internship (Cloud / Web / Marketing)">Apply</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card">
+            <div>
+              <span class="program-tag">6-Month Master</span>
+              <h3>Master in DevOps Engineering</h3>
+              <p>150 hours covering Linux, AWS, Docker, Jenkins, Kubernetes, and CI/CD pipelines.</p>
+            </div>
+            <div>
+              <div class="program-price">&#8377;16,000 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;24,000</span></div>
+              <div class="card-actions">
+                <button class="ask-course-btn" type="button" data-track="Master in DevOps Engineering (6-Month)" data-q="Tell me about Master in DevOps Engineering 6 month internship fees and syllabus">Ask AI</button>
+                <button class="apply-course-btn" type="button" data-track="Master in DevOps Engineering (6-Month)">Apply</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card">
+            <div>
+              <span class="program-tag">Cloud Foundations</span>
+              <h3>Codenixia CloudForge (AWS)</h3>
+              <p>24-hour practical AWS Cloud &amp; Linux essentials program for aspiring cloud engineers.</p>
+            </div>
+            <div>
+              <div class="program-price">&#8377;1,499 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;6,999</span></div>
+              <div class="card-actions">
+                <button class="ask-course-btn" type="button" data-track="Linux & AWS Cloud Foundations" data-q="Tell me about Codenixia CloudForge AWS Cloud Foundations">Ask AI</button>
+                <button class="apply-course-btn" type="button" data-track="Linux & AWS Cloud Foundations">Apply</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card">
+            <div>
+              <span class="program-tag">App Mastery</span>
+              <h3>Android App Mastery (30 Days)</h3>
+              <p>Build and launch your first real Android application in 30 guided days.</p>
+            </div>
+            <div>
+              <div class="program-price">&#8377;2,999 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;4,999</span></div>
+              <div class="card-actions">
+                <button class="ask-course-btn" type="button" data-track="Full-Stack / Android App Mastery" data-q="Tell me about Kickstart App Mastery Android course">Ask AI</button>
+                <button class="apply-course-btn" type="button" data-track="Full-Stack / Android App Mastery">Apply</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="program-card">
+            <div>
+              <span class="program-tag">Enterprise</span>
+              <h3>Corporate Upskilling &amp; AI</h3>
+              <p>Custom AI chatbots, workflow automation, and DevOps upskilling for engineering teams.</p>
+            </div>
+            <div>
+              <div class="program-price">Custom Quote &bull; Demo</div>
+              <div class="card-actions">
+                <button class="ask-course-btn" type="button" data-track="Corporate AI Automation Services" data-q="What corporate training and AI automation services does Codenixia provide?">Ask AI</button>
+                <button class="apply-course-btn" type="button" data-track="Corporate AI Automation Services">Request Demo</button>
+              </div>
+            </div>
+          </article>
         </div>
-        <div class="hero-stat">
-          <strong>Pune &amp; BLR</strong>
-          <span>Live + Hybrid</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <main class="main">
-    <!-- Featured Real Programs from codenixia.com -->
-    <section id="programs">
-      <div class="section-head">
-        <div>
-          <h2>Popular Programs &amp; Internships</h2>
-          <p>Click any track to ask the AI Counselor or pre-fill your application.</p>
-        </div>
-      </div>
-
-      <div class="program-grid">
-        <article class="program-card">
-          <div>
-            <span class="program-tag">Internship Program</span>
-            <h3 style="margin-top:8px;">AI / LLM / Automation Internship</h3>
-            <p style="margin-top:6px;">Build Gemini chatbots, RAG pipelines, automated workflows, and cloud-deployed apps.</p>
-          </div>
-          <div>
-            <div class="program-price" style="margin-bottom:8px;">Live Cohort &bull; Capstone</div>
-            <button class="ask-course-btn" type="button" data-track="AI / LLM / Automation Internship" data-q="Tell me about the AI / LLM / Automation Internship Program">Ask AI About This</button>
-          </div>
-        </article>
-
-        <article class="program-card">
-          <div>
-            <span class="program-tag">45-Day Free Track</span>
-            <h3 style="margin-top:8px;">45-Day Foundation Internships</h3>
-            <p style="margin-top:6px;">Beginner-friendly live tracks in IT &amp; Cloud, Web Development, or Digital Marketing.</p>
-          </div>
-          <div>
-            <div class="program-price" style="margin-bottom:8px;">Free Track &bull; Certificate</div>
-            <button class="ask-course-btn" type="button" data-track="45-Day Free Internship (Cloud / Web / Marketing)" data-q="How do I join the 45-day free internship?">Ask AI About This</button>
-          </div>
-        </article>
-
-        <article class="program-card">
-          <div>
-            <span class="program-tag">6-Month Master</span>
-            <h3 style="margin-top:8px;">Master in DevOps Engineering</h3>
-            <p style="margin-top:6px;">150 hours covering Linux, AWS, Docker, Jenkins, Kubernetes, and CI/CD pipelines.</p>
-          </div>
-          <div>
-            <div class="program-price" style="margin-bottom:8px;">&#8377;16,000 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;24,000</span></div>
-            <button class="ask-course-btn" type="button" data-track="Master in DevOps Engineering (6-Month)" data-q="Tell me about Master in DevOps Engineering 6 month internship fees and syllabus">Ask AI About This</button>
-          </div>
-        </article>
-
-        <article class="program-card">
-          <div>
-            <span class="program-tag">Cloud Foundations</span>
-            <h3 style="margin-top:8px;">Codenixia CloudForge (AWS)</h3>
-            <p style="margin-top:6px;">24-hour practical AWS Cloud &amp; Linux essentials program for aspiring cloud engineers.</p>
-          </div>
-          <div>
-            <div class="program-price" style="margin-bottom:8px;">&#8377;1,499 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;6,999</span></div>
-            <button class="ask-course-btn" type="button" data-track="Linux & AWS Cloud Foundations" data-q="Tell me about Codenixia CloudForge AWS Cloud Foundations">Ask AI About This</button>
-          </div>
-        </article>
       </div>
     </section>
 
-    <!-- Main Interactive Workspace: AI Assistant + Request Callback Form -->
-    <section class="workspace">
-      <div class="card" id="assistant">
-        <div class="card-header">
-          <div>
-            <h2>Ask Codenixia AI Counselor</h2>
-            <p>Instant answers on courses, fees, internships, webinars &amp; corporate automation.</p>
+    <!-- ==================== VIEW 2: AI COUNSELOR ==================== -->
+    <section id="view-counselor" class="page-view">
+      <div class="container">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Ask Codenixia AI Counselor</h2>
+                <p>Grounded in verified Codenixia courses, pricing, internships &amp; Rostris Verse info.</p>
+              </div>
+              <button id="clear-chat-btn" class="btn btn-secondary btn-sm" type="button">New Chat</button>
+            </div>
+
+            <div class="chips">
+              <button class="chip" type="button" data-q="What courses and categories does Codenixia offer?">All Course Categories</button>
+              <button class="chip" type="button" data-q="Tell me exact course fees and duration">Fees &amp; Duration</button>
+              <button class="chip" type="button" data-q="Who is Rostris Verse Private Limited and where is Codenixia located?">About &amp; Pune Office</button>
+              <button class="chip" type="button" data-q="I want to enroll and submit my details">Apply Now</button>
+            </div>
+
+            <div id="chat-box" class="chat-box">
+              <div class="msg msg-assistant">
+                <div class="msg-bubble">Hi! I'm Codenixia's AI Counselor. Ask me about our AI/LLM Internship, 45-day free tracks, DevOps 6-month program, or corporate training—and I can also help you submit your application right inside this chat.</div>
+                <div class="msg-meta">Codenixia AI &bull; Ready</div>
+              </div>
+            </div>
+
+            <form id="chat-form" class="chat-composer">
+              <input id="chat-input" type="text" placeholder="Ask about courses, fees, internships, or Pune campus..." autocomplete="off" required />
+              <button id="chat-send-btn" class="btn btn-primary" type="submit">Send</button>
+            </form>
           </div>
-          <button id="clear-chat-btn" class="btn btn-secondary btn-sm" type="button">New Chat</button>
-        </div>
 
-        <div class="chips">
-          <button class="chip" type="button" data-q="What courses and categories does Codenixia offer?">All Course Categories</button>
-          <button class="chip" type="button" data-q="Tell me exact course fees and duration">Fees &amp; Duration</button>
-          <button class="chip" type="button" data-q="Where is Codenixia Pune office and contact number?">Pune Office &amp; Contact</button>
-          <button class="chip" type="button" data-q="I want to enroll and submit my details">Apply Now</button>
+          <aside class="card">
+            <div class="card-header">
+              <div>
+                <h2>How the AI Helps</h2>
+                <p>Smart counselor + instant form handoff</p>
+              </div>
+            </div>
+            <ul class="info-list">
+              <li class="info-item">
+                <strong>Verified Codenixia Data</strong>
+                <span>Answers pull directly from our structured knowledge base—no made-up fees.</span>
+              </li>
+              <li class="info-item">
+                <strong>Quick Apply Inside Chat</strong>
+                <span>Ask about enrolling or pricing and use "Quick Apply in Chat" right below the reply.</span>
+              </li>
+              <li class="info-item">
+                <strong>Need a Callback?</strong>
+                <span>Switch to <a href="#apply" onclick="navigateTo('apply');return false;" style="color:var(--blue);font-weight:600;">Apply &amp; Contact</a> for full enrollment details.</span>
+              </li>
+            </ul>
+          </aside>
         </div>
-
-        <div id="chat-box" class="chat-box">
-          <div class="msg msg-assistant">
-            <div class="msg-bubble">Hi! I'm Codenixia's AI Counselor. Ask me about our AI/LLM Internship, 45-day free tracks, DevOps 6-month program, or corporate training—and I can also help you submit your application right here.</div>
-            <div class="msg-meta">Codenixia AI &bull; Ready</div>
-          </div>
-        </div>
-
-        <form id="chat-form" class="chat-composer">
-          <input id="chat-input" type="text" placeholder="Ask about courses, fees, internships, or Pune campus..." autocomplete="off" required />
-          <button id="chat-send-btn" class="btn btn-primary" type="submit">Send</button>
-        </form>
       </div>
+    </section>
 
-      <div class="card" id="apply">
-        <div class="card-header">
-          <div>
-            <h2>Request Program Brochure / Callback</h2>
-            <p>Submit your details — our system qualifies your request and sends an instant confirmation.</p>
+    <!-- ==================== VIEW 3: APPLY & CONTACT ==================== -->
+    <section id="view-apply" class="page-view">
+      <div class="container">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Apply for a Program / Request Callback</h2>
+                <p>Submit your details — our system qualifies your request and prepares an instant follow-up.</p>
+              </div>
+            </div>
+
+            <form id="lead-form" class="form-stack">
+              <input type="hidden" id="lead-source" value="website_form" />
+
+              <div class="form-row">
+                <div>
+                  <label for="lead-name">Full Name *</label>
+                  <input id="lead-name" type="text" placeholder="Your full name" required />
+                </div>
+                <div>
+                  <label for="lead-email">Email Address *</label>
+                  <input id="lead-email" type="email" placeholder="you@example.com" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label for="lead-phone">Phone / WhatsApp</label>
+                  <input id="lead-phone" type="tel" placeholder="+91-98XXXXXXXX" />
+                </div>
+                <div>
+                  <label for="lead-org">College / Company</label>
+                  <input id="lead-org" type="text" placeholder="Optional" />
+                </div>
+              </div>
+
+              <div>
+                <label for="lead-interest">Program or Service *</label>
+                <select id="lead-interest" required>
+                  <option value="AI / LLM / Automation Internship">AI / LLM / Automation Internship</option>
+                  <option value="45-Day Free Internship (Cloud / Web / Marketing)">45-Day Free Internship (Cloud / Web / Marketing)</option>
+                  <option value="Master in DevOps Engineering (6-Month)">Master in DevOps Engineering (6-Month)</option>
+                  <option value="Linux & AWS Cloud Foundations">Linux &amp; AWS Cloud Foundations</option>
+                  <option value="Full-Stack / Android App Mastery">Full-Stack / Android App Mastery</option>
+                  <option value="Corporate AI Automation Services">Corporate AI Automation Services</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="lead-message">How can we help you? *</label>
+                <textarea id="lead-message" rows="4" placeholder="Share your background, questions, or preferred batch timing..." required></textarea>
+              </div>
+
+              <button id="lead-submit-btn" class="btn btn-primary" type="submit">Submit Request</button>
+            </form>
+
+            <div id="lead-alert" class="alert hidden"></div>
           </div>
+
+          <aside class="card">
+            <div class="card-header">
+              <div>
+                <h2>Codenixia Pune Head Office</h2>
+                <p>Powered by Rostris Verse Private Limited</p>
+              </div>
+            </div>
+            <ul class="info-list">
+              <li class="info-item">
+                <strong>Address</strong>
+                <span>YB Legacy, 6th Floor, #603, Marunji Road, Hinjewadi Phase 1, Rajiv Gandhi Infotech Park, Pune &ndash; 411057</span>
+              </li>
+              <li class="info-item">
+                <strong>Email &amp; Phone</strong>
+                <span>info@codenixia.com &bull; +91-9135069000</span>
+              </li>
+              <li class="info-item">
+                <strong>What Happens Next?</strong>
+                <span>Your request is saved in SQLite, scored by Gemini AI, and a tailored response is generated automatically.</span>
+              </li>
+            </ul>
+          </aside>
         </div>
-
-        <form id="lead-form" class="form-stack">
-          <input type="hidden" id="lead-source" value="website_form" />
-
-          <div class="form-row">
-            <div>
-              <label for="lead-name">Full Name *</label>
-              <input id="lead-name" type="text" placeholder="Your full name" required />
-            </div>
-            <div>
-              <label for="lead-email">Email Address *</label>
-              <input id="lead-email" type="email" placeholder="you@example.com" required />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div>
-              <label for="lead-phone">Phone / WhatsApp</label>
-              <input id="lead-phone" type="tel" placeholder="+91-98XXXXXXXX" />
-            </div>
-            <div>
-              <label for="lead-org">College / Company</label>
-              <input id="lead-org" type="text" placeholder="Optional" />
-            </div>
-          </div>
-
-          <div>
-            <label for="lead-interest">Program or Service *</label>
-            <select id="lead-interest" required>
-              <option value="AI / LLM / Automation Internship">AI / LLM / Automation Internship</option>
-              <option value="45-Day Free Internship (Cloud / Web / Marketing)">45-Day Free Internship (Cloud / Web / Marketing)</option>
-              <option value="Master in DevOps Engineering (6-Month)">Master in DevOps Engineering (6-Month)</option>
-              <option value="Linux & AWS Cloud Foundations">Linux &amp; AWS Cloud Foundations</option>
-              <option value="Corporate AI Automation Services">Corporate AI Automation Services</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="lead-message">How can we help you? *</label>
-            <textarea id="lead-message" rows="4" placeholder="Share your background, questions, or preferred batch timing..." required></textarea>
-          </div>
-
-          <button id="lead-submit-btn" class="btn btn-primary" type="submit">Submit Request</button>
-        </form>
-
-        <div id="lead-alert" class="alert hidden"></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div>
-      <strong>Codenixia</strong> &bull; YB Legacy, #603, Marunji Road, Hinjewadi Phase 1, Pune &ndash; 411057 &bull; info@codenixia.com &bull; +91-9135069000
+      <strong>Codenixia</strong> &bull; Powered by Rostris Verse Private Limited &bull; Pune &amp; Bengaluru &bull; info@codenixia.com
     </div>
     <div>
-      <a href="/admin">Staff / Admin Portal &rarr;</a>
+      <a href="/admin">&#128274; Staff Admin Portal &rarr;</a>
     </div>
   </footer>
 
@@ -721,6 +939,62 @@
     if (!sessionId) {
       sessionId = "sess_" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("codenixia_session_id", sessionId);
+    }
+
+    // ---------- Multi-View Navigation with Smooth Transitions ----------
+    let currentView = "programs";
+    const views = {
+      programs: document.getElementById("view-programs"),
+      counselor: document.getElementById("view-counselor"),
+      apply: document.getElementById("view-apply"),
+    };
+    const navButtons = document.querySelectorAll(".nav-btn");
+
+    function navigateTo(viewName, updateHash = true) {
+      if (!views[viewName] || viewName === currentView) return;
+      const oldEl = views[currentView];
+      const newEl = views[viewName];
+
+      navButtons.forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
+      if (updateHash) history.replaceState(null, "", `#${viewName}`);
+
+      oldEl.classList.remove("active");
+      oldEl.classList.add("leaving");
+
+      setTimeout(() => {
+        oldEl.classList.remove("leaving");
+        newEl.classList.add("active");
+        currentView = viewName;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 170);
+    }
+
+    navButtons.forEach((btn) =>
+      btn.addEventListener("click", () => navigateTo(btn.dataset.view))
+    );
+    document.querySelector(".brand").addEventListener("click", () => navigateTo("programs"));
+
+    const initialHash = window.location.hash.replace("#", "");
+    if (views[initialHash] && initialHash !== "programs") {
+      views.programs.classList.remove("active");
+      views[initialHash].classList.add("active");
+      navButtons.forEach((b) => b.classList.toggle("active", b.dataset.view === initialHash));
+      currentView = initialHash;
+    }
+
+    // ---------- Clean Error Parsing (Fixes [object Object]) ----------
+    function extractErrorMessage(data, fallback) {
+      if (!data || !data.detail) return fallback;
+      if (typeof data.detail === "string") return data.detail;
+      if (Array.isArray(data.detail)) {
+        return data.detail
+          .map((item) => {
+            const loc = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : "field";
+            return `${loc}: ${item.msg || "invalid value"}`;
+          })
+          .join(" • ");
+      }
+      return JSON.stringify(data.detail);
     }
 
     async function checkHealth() {
@@ -735,6 +1009,7 @@
       }
     }
 
+    // ---------- AI Counselor ----------
     const chatBox = document.getElementById("chat-box");
     const chatForm = document.getElementById("chat-form");
     const chatInput = document.getElementById("chat-input");
@@ -785,6 +1060,7 @@
           <option value="45-Day Free Internship (Cloud / Web / Marketing)">45-Day Free Internship (Cloud / Web / Marketing)</option>
           <option value="Master in DevOps Engineering (6-Month)">Master in DevOps Engineering (6-Month)</option>
           <option value="Linux & AWS Cloud Foundations">Linux &amp; AWS Cloud Foundations</option>
+          <option value="Full-Stack / Android App Mastery">Full-Stack / Android App Mastery</option>
           <option value="Corporate AI Automation Services">Corporate AI Automation Services</option>
         </select>
         <textarea name="message" rows="2" placeholder="Your question or goal *" required></textarea>
@@ -816,16 +1092,16 @@
             }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "Submission failed");
+          if (!res.ok) throw new Error(extractErrorMessage(data, "Submission failed"));
           form.remove();
           addChatMessage(
             "assistant",
-            `Thank you! Your inquiry (#${data.lead_id}) has been submitted and our automated team workflow has sent your confirmation.`
+            `Thank you! Your inquiry (#${data.lead_id}) has been submitted and our automated workflow has logged your confirmation.`
           );
         } catch (err) {
           btn.disabled = false;
           btn.textContent = "Submit Application";
-          alert(`Error: ${err.message}`);
+          addChatMessage("assistant", `Could not submit: ${err.message}`);
         }
       });
 
@@ -847,7 +1123,7 @@
           body: JSON.stringify({ session_id: sessionId, message }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Request failed");
+        if (!res.ok) throw new Error(extractErrorMessage(data, "Request failed"));
         addChatMessage("assistant", data.reply, data);
       } catch (err) {
         addChatMessage("assistant", `Error: ${err.message}`);
@@ -870,8 +1146,15 @@
     document.querySelectorAll(".ask-course-btn").forEach((btn) =>
       btn.addEventListener("click", () => {
         document.getElementById("lead-interest").value = btn.dataset.track;
-        document.getElementById("assistant").scrollIntoView({ behavior: "smooth" });
-        sendChat(btn.dataset.q);
+        navigateTo("counselor");
+        setTimeout(() => sendChat(btn.dataset.q), 220);
+      })
+    );
+
+    document.querySelectorAll(".apply-course-btn").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        document.getElementById("lead-interest").value = btn.dataset.track;
+        navigateTo("apply");
       })
     );
 
@@ -882,6 +1165,7 @@
       addChatMessage("assistant", "Started a fresh conversation. How can I help you?");
     });
 
+    // ---------- Application / Callback Form ----------
     document.getElementById("lead-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("lead-submit-btn");
@@ -905,7 +1189,7 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Failed to submit");
+        if (!res.ok) throw new Error(extractErrorMessage(data, "Failed to submit"));
 
         alertBox.className = "alert";
         alertBox.textContent = `Request #${data.lead_id} received! Our AI workflow has logged your inquiry and prepared a personalized follow-up.`;
@@ -913,7 +1197,7 @@
         e.target.reset();
       } catch (err) {
         alertBox.className = "alert error";
-        alertBox.textContent = `Error: ${err.message}`;
+        alertBox.textContent = `Please check your input: ${err.message}`;
         alertBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -923,7 +1207,7 @@
 
     checkHealth();
 
-    // Subtle animated node-network in the hero background
+    // Animated node-network canvas in hero
     (function initHeroCanvas() {
       const canvas = document.getElementById("hero-canvas");
       if (!canvas) return;
@@ -931,8 +1215,8 @@
       let w, h, nodes;
 
       function resize() {
-        w = canvas.width = canvas.offsetWidth;
-        h = canvas.height = canvas.offsetHeight;
+        w = canvas.width = canvas.offsetWidth || window.innerWidth;
+        h = canvas.height = canvas.offsetHeight || 280;
         nodes = Array.from({ length: 28 }, () => ({
           x: Math.random() * w,
           y: Math.random() * h,
