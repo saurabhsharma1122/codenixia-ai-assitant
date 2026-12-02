@@ -13,12 +13,81 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
+def _ensure_tables(conn: sqlite3.Connection) -> None:
+    """Create all required tables if they do not yet exist."""
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS leads (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            phone TEXT DEFAULT '',
+            organization TEXT DEFAULT '',
+            interest TEXT NOT NULL,
+            message TEXT NOT NULL,
+            source TEXT DEFAULT 'lead_form',
+            ai_priority TEXT DEFAULT 'PENDING',
+            ai_intent TEXT DEFAULT 'PENDING',
+            ai_summary TEXT DEFAULT '',
+            ai_draft_reply TEXT DEFAULT '',
+            status TEXT DEFAULT 'NEW',
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS chat_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id TEXT NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            matched_topics TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS automation_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lead_id INTEGER,
+            workflow_name TEXT NOT NULL,
+            step_name TEXT NOT NULL,
+            status TEXT NOT NULL,
+            details TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (lead_id) REFERENCES leads (id)
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS email_outbox (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lead_id INTEGER,
+            recipient_email TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            body TEXT NOT NULL,
+            delivery_mode TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (lead_id) REFERENCES leads (id)
+        )
+        """
+    )
+    conn.commit()
+
+
 @contextmanager
 def get_connection() -> Iterator[sqlite3.Connection]:
     """Yield a SQLite connection with dictionary-style row access."""
     settings.DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    db_missing = not settings.DATABASE_PATH.exists() or settings.DATABASE_PATH.stat().st_size == 0
     conn = sqlite3.connect(str(settings.DATABASE_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    if db_missing:
+        _ensure_tables(conn)
     try:
         yield conn
         conn.commit()
@@ -29,71 +98,8 @@ def get_connection() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     """Create SQLite tables on startup and seed one initial demo lead if empty."""
     with get_connection() as conn:
+        _ensure_tables(conn)
         cursor = conn.cursor()
-
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS leads (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL,
-                phone TEXT DEFAULT '',
-                organization TEXT DEFAULT '',
-                interest TEXT NOT NULL,
-                message TEXT NOT NULL,
-                source TEXT DEFAULT 'lead_form',
-                ai_priority TEXT DEFAULT 'PENDING',
-                ai_intent TEXT DEFAULT 'PENDING',
-                ai_summary TEXT DEFAULT '',
-                ai_draft_reply TEXT DEFAULT '',
-                status TEXT DEFAULT 'NEW',
-                created_at TEXT NOT NULL
-            )
-            """
-        )
-
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS chat_messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                session_id TEXT NOT NULL,
-                role TEXT NOT NULL,
-                content TEXT NOT NULL,
-                matched_topics TEXT DEFAULT '',
-                created_at TEXT NOT NULL
-            )
-            """
-        )
-
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS automation_logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                lead_id INTEGER,
-                workflow_name TEXT NOT NULL,
-                step_name TEXT NOT NULL,
-                status TEXT NOT NULL,
-                details TEXT DEFAULT '',
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (lead_id) REFERENCES leads (id)
-            )
-            """
-        )
-
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS email_outbox (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                lead_id INTEGER,
-                recipient_email TEXT NOT NULL,
-                subject TEXT NOT NULL,
-                body TEXT NOT NULL,
-                delivery_mode TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (lead_id) REFERENCES leads (id)
-            )
-            """
-        )
 
         count = cursor.execute("SELECT COUNT(*) FROM leads").fetchone()[0]
         if count == 0:
