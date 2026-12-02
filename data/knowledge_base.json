@@ -33,6 +33,6 @@
     "id": "enrollment_and_forms",
     "topic": "Enrollment, Registration & Lead Form",
     "keywords": ["apply", "enroll", "join", "register", "form", "fill", "demo", "consultation", "book", "membership", "support"],
-    "content": "To enroll in a course, apply for an internship, register for a webinar, or request corporate training, users can fill out the Lead Capture Form right here in chat (using the quick form button) or in the 'Lead Capture Form' tab. Submitted details are saved in SQLite and processed by our automated AI qualification and email follow-up workflow."
+    "content": "To enroll in a course, apply for an internship, register for a webinar, or request corporate training, users can click the 'Quick Apply in Chat' button below the reply or use the 'Apply & Contact' tab. Submitted details are saved and processed by our automated AI qualification and email follow-up workflow."
   }
 ]
