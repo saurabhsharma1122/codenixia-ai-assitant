@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codenixia — Code to Cosmic Intelligence | AI Course &amp; Admissions Assistant</title>
+  <style>
+    :root {
+      --navy: #0b2c5f;
+      --navy-deep: #071e42;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --ok-border: #a7f3d0;
+      --err-bg: #fef2f2;
+      --err-text: #b91c1c;
+      --err-border: #fecaca;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle live animated ambient background across the page */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(600px circle at 12% 18%, rgba(29, 78, 216, 0.08), transparent 60%),
+        radial-gradient(520px circle at 88% 24%, rgba(14, 165, 233, 0.08), transparent 60%),
+        radial-gradient(620px circle at 50% 88%, rgba(11, 44, 95, 0.07), transparent 65%);
+      background-size: 140% 140%;
+      animation: ambientShift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientShift {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 60% 40%; }
+      100% { background-position: 20% 80%; }
+    }
+
+    /* Header */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--navy-deep), var(--blue));
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; display: block; }
+    .brand-tag { font-size: 11.5px; color: var(--muted); display: block; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-2);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover { color: var(--blue); }
+
+    .admin-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--subtle);
+      color: var(--text) !important;
+      font-size: 12.5px !important;
+    }
+
+    .admin-link:hover { border-color: var(--navy); background: #fff; }
+
+    /* Hero Banner with Live Animated Network Canvas */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #061838 0%, var(--navy) 52%, #133b7a 100%);
+      background-size: 200% 200%;
+      animation: heroGradient 12s ease infinite;
+      color: #ffffff;
+      padding: 44px 24px 48px;
+    }
+
+    @keyframes heroGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      max-width: 680px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.84);
+      max-width: 640px;
+      font-size: 15px;
+    }
+
+    .hero-metrics {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 12px 16px;
+      min-width: 120px;
+    }
+
+    .hero-stat strong { display: block; font-size: 20px; }
+    .hero-stat span { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
+
+    /* Main Content */
+    .main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* Programs Strip */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 { margin: 0; font-size: 19px; color: var(--navy); }
+    .section-head p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .program-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 960px) { .program-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .program-grid { grid-template-columns: 1fr; } }
+
+    .program-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .program-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(11, 44, 95, 0.1);
+      border-color: #93c5fd;
+    }
+
+    .program-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .program-card h3 { margin: 0; font-size: 15px; color: var(--text); }
+    .program-card p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+    .program-price { font-size: 13px; font-weight: 700; color: var(--navy); }
+
+    .ask-course-btn {
+      background: var(--subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--navy);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ask-course-btn:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+    /* Workspace Split: AI Assistant + Application / Consultation Form */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      transition: box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 { margin: 0; font-size: 17px; color: var(--navy); }
+    .card-header p { margin: 3px 0 0; font-size: 13px; color: var(--text-2); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--subtle); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    /* Chat */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+
+    .chip {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover { background: #dbeafe; }
+
+    .chat-box {
+      height: 400px;
+      overflow-y: auto;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .msg { max-width: 85%; display: flex; flex-direction: column; gap: 4px; animation: msgPop 0.2s ease-out; }
+    .msg-user { align-self: flex-end; align-items: flex-end; }
+    .msg-assistant { align-self: flex-start; align-items: flex-start; }
+
+    .msg-bubble {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+    }
+
+    .msg-user .msg-bubble { background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
+    .msg-assistant .msg-bubble {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat-cta-btn {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inline-form {
+      margin-top: 6px;
+      background: #fff;
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 320px;
+      max-width: 100%;
+    }
+
+    .inline-form-title { font-size: 12px; font-weight: 700; color: var(--navy); }
+
+    .chat-composer { display: flex; gap: 8px; }
+    .chat-composer input { flex: 1; }
+
+    /* Form */
+    .form-stack { display: flex; flex-direction: column; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .alert.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .site-footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark">CX</div>
+        <div>
+          <span class="brand-name">Codenixia</span>
+          <span class="brand-tag">Code to Cosmic Intelligence</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#programs">Programs</a>
+        <a href="#assistant">AI Counselor</a>
+        <a href="#apply">Apply / Contact</a>
+        <a class="admin-link" href="/admin">&#128274; Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div>
+        <div class="hero-kicker">
+          <span class="dot"></span>
+          <span id="ai-status-text">Codenixia AI Counselor Online</span>
+        </div>
+        <h1>Transforming Engineers into Future-Ready Professionals with AI, Cloud &amp; DevOps</h1>
+        <p>
+          Explore Codenixia's 45-day foundation internships, 6-month job-ready cohorts, and corporate
+          automation programs. Chat with our AI Counselor or request a personalized callback below.
+        </p>
+      </div>
+      <div class="hero-metrics">
+        <div class="hero-stat">
+          <strong>25+ Yrs</strong>
+          <span>Corporate Training</span>
+        </div>
+        <div class="hero-stat">
+          <strong>8 Tracks</strong>
+          <span>AI, Cloud &amp; DevOps</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Pune &amp; BLR</strong>
+          <span>Live + Hybrid</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main">
+    <!-- Featured Real Programs from codenixia.com -->
+    <section id="programs">
+      <div class="section-head">
+        <div>
+          <h2>Popular Programs &amp; Internships</h2>
+          <p>Click any track to ask the AI Counselor or pre-fill your application.</p>
+        </div>
+      </div>
+
+      <div class="program-grid">
+        <article class="program-card">
+          <div>
+            <span class="program-tag">Internship Program</span>
+            <h3 style="margin-top:8px;">AI / LLM / Automation Internship</h3>
+            <p style="margin-top:6px;">Build Gemini chatbots, RAG pipelines, automated workflows, and cloud-deployed apps.</p>
+          </div>
+          <div>
+            <div class="program-price" style="margin-bottom:8px;">Live Cohort &bull; Capstone</div>
+            <button class="ask-course-btn" type="button" data-track="AI / LLM / Automation Internship" data-q="Tell me about the AI / LLM / Automation Internship Program">Ask AI About This</button>
+          </div>
+        </article>
+
+        <article class="program-card">
+          <div>
+            <span class="program-tag">45-Day Free Track</span>
+            <h3 style="margin-top:8px;">45-Day Foundation Internships</h3>
+            <p style="margin-top:6px;">Beginner-friendly live tracks in IT &amp; Cloud, Web Development, or Digital Marketing.</p>
+          </div>
+          <div>
+            <div class="program-price" style="margin-bottom:8px;">Free Track &bull; Certificate</div>
+            <button class="ask-course-btn" type="button" data-track="45-Day Free Internship (Cloud / Web / Marketing)" data-q="How do I join the 45-day free internship?">Ask AI About This</button>
+          </div>
+        </article>
+
+        <article class="program-card">
+          <div>
+            <span class="program-tag">6-Month Master</span>
+            <h3 style="margin-top:8px;">Master in DevOps Engineering</h3>
+            <p style="margin-top:6px;">150 hours covering Linux, AWS, Docker, Jenkins, Kubernetes, and CI/CD pipelines.</p>
+          </div>
+          <div>
+            <div class="program-price" style="margin-bottom:8px;">&#8377;16,000 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;24,000</span></div>
+            <button class="ask-course-btn" type="button" data-track="Master in DevOps Engineering (6-Month)" data-q="Tell me about Master in DevOps Engineering 6 month internship fees and syllabus">Ask AI About This</button>
+          </div>
+        </article>
+
+        <article class="program-card">
+          <div>
+            <span class="program-tag">Cloud Foundations</span>
+            <h3 style="margin-top:8px;">Codenixia CloudForge (AWS)</h3>
+            <p style="margin-top:6px;">24-hour practical AWS Cloud &amp; Linux essentials program for aspiring cloud engineers.</p>
+          </div>
+          <div>
+            <div class="program-price" style="margin-bottom:8px;">&#8377;1,499 <span style="text-decoration:line-through;color:var(--muted);font-weight:400;">&#8377;6,999</span></div>
+            <button class="ask-course-btn" type="button" data-track="Linux & AWS Cloud Foundations" data-q="Tell me about Codenixia CloudForge AWS Cloud Foundations">Ask AI About This</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace: AI Assistant + Request Callback Form -->
+    <section class="workspace">
+      <div class="card" id="assistant">
+        <div class="card-header">
+          <div>
+            <h2>Ask Codenixia AI Counselor</h2>
+            <p>Instant answers on courses, fees, internships, webinars &amp; corporate automation.</p>
+          </div>
+          <button id="clear-chat-btn" class="btn btn-secondary btn-sm" type="button">New Chat</button>
+        </div>
+
+        <div class="chips">
+          <button class="chip" type="button" data-q="What courses and categories does Codenixia offer?">All Course Categories</button>
+          <button class="chip" type="button" data-q="Tell me exact course fees and duration">Fees &amp; Duration</button>
+          <button class="chip" type="button" data-q="Where is Codenixia Pune office and contact number?">Pune Office &amp; Contact</button>
+          <button class="chip" type="button" data-q="I want to enroll and submit my details">Apply Now</button>
+        </div>
+
+        <div id="chat-box" class="chat-box">
+          <div class="msg msg-assistant">
+            <div class="msg-bubble">Hi! I'm Codenixia's AI Counselor. Ask me about our AI/LLM Internship, 45-day free tracks, DevOps 6-month program, or corporate training—and I can also help you submit your application right here.</div>
+            <div class="msg-meta">Codenixia AI &bull; Ready</div>
+          </div>
+        </div>
+
+        <form id="chat-form" class="chat-composer">
+          <input id="chat-input" type="text" placeholder="Ask about courses, fees, internships, or Pune campus..." autocomplete="off" required />
+          <button id="chat-send-btn" class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </div>
+
+      <div class="card" id="apply">
+        <div class="card-header">
+          <div>
+            <h2>Request Program Brochure / Callback</h2>
+            <p>Submit your details — our system qualifies your request and sends an instant confirmation.</p>
+          </div>
+        </div>
+
+        <form id="lead-form" class="form-stack">
+          <input type="hidden" id="lead-source" value="website_form" />
+
+          <div class="form-row">
+            <div>
+              <label for="lead-name">Full Name *</label>
+              <input id="lead-name" type="text" placeholder="Your full name" required />
+            </div>
+            <div>
+              <label for="lead-email">Email Address *</label>
+              <input id="lead-email" type="email" placeholder="you@example.com" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="lead-phone">Phone / WhatsApp</label>
+              <input id="lead-phone" type="tel" placeholder="+91-98XXXXXXXX" />
+            </div>
+            <div>
+              <label for="lead-org">College / Company</label>
+              <input id="lead-org" type="text" placeholder="Optional" />
+            </div>
+          </div>
+
+          <div>
+            <label for="lead-interest">Program or Service *</label>
+            <select id="lead-interest" required>
+              <option value="AI / LLM / Automation Internship">AI / LLM / Automation Internship</option>
+              <option value="45-Day Free Internship (Cloud / Web / Marketing)">45-Day Free Internship (Cloud / Web / Marketing)</option>
+              <option value="Master in DevOps Engineering (6-Month)">Master in DevOps Engineering (6-Month)</option>
+              <option value="Linux & AWS Cloud Foundations">Linux &amp; AWS Cloud Foundations</option>
+              <option value="Corporate AI Automation Services">Corporate AI Automation Services</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="lead-message">How can we help you? *</label>
+            <textarea id="lead-message" rows="4" placeholder="Share your background, questions, or preferred batch timing..." required></textarea>
+          </div>
+
+          <button id="lead-submit-btn" class="btn btn-primary" type="submit">Submit Request</button>
+        </form>
+
+        <div id="lead-alert" class="alert hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Codenixia</strong> &bull; YB Legacy, #603, Marunji Road, Hinjewadi Phase 1, Pune &ndash; 411057 &bull; info@codenixia.com &bull; +91-9135069000
+    </div>
+    <div>
+      <a href="/admin">Staff / Admin Portal &rarr;</a>
+    </div>
+  </footer>
+
+  <script>
+    let sessionId = localStorage.getItem("codenixia_session_id");
+    if (!sessionId) {
+      sessionId = "sess_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("codenixia_session_id", sessionId);
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        document.getElementById("ai-status-text").textContent = data.gemini_configured
+          ? `AI Counselor Live (${data.gemini_model})`
+          : "AI Counselor (Knowledge Base Mode)";
+      } catch {
+        document.getElementById("ai-status-text").textContent = "Connecting...";
+      }
+    }
+
+    const chatBox = document.getElementById("chat-box");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+
+    function addChatMessage(role, text, meta = {}) {
+      const msg = document.createElement("div");
+      msg.className = `msg msg-${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+      msg.appendChild(bubble);
+
+      if (role === "assistant" && (meta.matched_topics?.length || meta.suggest_lead_capture)) {
+        const bar = document.createElement("div");
+        bar.className = "msg-meta";
+        if (meta.matched_topics?.length) {
+          const src = document.createElement("span");
+          src.textContent = `Sources: ${meta.matched_topics.join(" • ")}`;
+          bar.appendChild(src);
+        }
+        if (meta.suggest_lead_capture) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chat-cta-btn";
+          btn.textContent = "Quick Apply in Chat";
+          btn.addEventListener("click", () => appendInlineForm(msg, meta.recommended_interest));
+          bar.appendChild(btn);
+        }
+        msg.appendChild(bar);
+      }
+
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendInlineForm(parentMsg, recommended = "") {
+      if (parentMsg.querySelector(".inline-form")) return;
+      const form = document.createElement("form");
+      form.className = "inline-form";
+      form.innerHTML = `
+        <div class="inline-form-title">Quick Enrollment / Callback Request</div>
+        <input type="text" name="name" placeholder="Full Name *" required />
+        <input type="email" name="email" placeholder="Email Address *" required />
+        <input type="text" name="phone" placeholder="Phone (optional)" />
+        <select name="interest" required>
+          <option value="AI / LLM / Automation Internship">AI / LLM / Automation Internship</option>
+          <option value="45-Day Free Internship (Cloud / Web / Marketing)">45-Day Free Internship (Cloud / Web / Marketing)</option>
+          <option value="Master in DevOps Engineering (6-Month)">Master in DevOps Engineering (6-Month)</option>
+          <option value="Linux & AWS Cloud Foundations">Linux &amp; AWS Cloud Foundations</option>
+          <option value="Corporate AI Automation Services">Corporate AI Automation Services</option>
+        </select>
+        <textarea name="message" rows="2" placeholder="Your question or goal *" required></textarea>
+        <button type="submit" class="btn btn-primary btn-sm">Submit Application</button>
+      `;
+      if (recommended) {
+        const sel = form.querySelector("select[name='interest']");
+        if (sel) sel.value = recommended;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector("button[type='submit']");
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+        const fd = new FormData(form);
+        try {
+          const res = await fetch("/api/leads", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: String(fd.get("name") || "").trim(),
+              email: String(fd.get("email") || "").trim(),
+              phone: String(fd.get("phone") || "").trim(),
+              organization: "",
+              interest: String(fd.get("interest") || ""),
+              message: String(fd.get("message") || "").trim(),
+              source: "chatbot_inline_form",
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Submission failed");
+          form.remove();
+          addChatMessage(
+            "assistant",
+            `Thank you! Your inquiry (#${data.lead_id}) has been submitted and our automated team workflow has sent your confirmation.`
+          );
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Submit Application";
+          alert(`Error: ${err.message}`);
+        }
+      });
+
+      parentMsg.appendChild(form);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendChat(message) {
+      addChatMessage("user", message);
+      chatInput.value = "";
+      const btn = document.getElementById("chat-send-btn");
+      btn.disabled = true;
+      btn.textContent = "Thinking...";
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, message }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+        addChatMessage("assistant", data.reply, data);
+      } catch (err) {
+        addChatMessage("assistant", `Error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send";
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = chatInput.value.trim();
+      if (q) sendChat(q);
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) =>
+      chip.addEventListener("click", () => sendChat(chip.dataset.q))
+    );
+
+    document.querySelectorAll(".ask-course-btn").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        document.getElementById("lead-interest").value = btn.dataset.track;
+        document.getElementById("assistant").scrollIntoView({ behavior: "smooth" });
+        sendChat(btn.dataset.q);
+      })
+    );
+
+    document.getElementById("clear-chat-btn").addEventListener("click", () => {
+      sessionId = "sess_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("codenixia_session_id", sessionId);
+      chatBox.innerHTML = "";
+      addChatMessage("assistant", "Started a fresh conversation. How can I help you?");
+    });
+
+    document.getElementById("lead-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("lead-submit-btn");
+      const alertBox = document.getElementById("lead-alert");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      alertBox.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("lead-name").value.trim(),
+            email: document.getElementById("lead-email").value.trim(),
+            phone: document.getElementById("lead-phone").value.trim(),
+            organization: document.getElementById("lead-org").value.trim(),
+            interest: document.getElementById("lead-interest").value,
+            message: document.getElementById("lead-message").value.trim(),
+            source: document.getElementById("lead-source").value || "website_form",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to submit");
+
+        alertBox.className = "alert";
+        alertBox.textContent = `Request #${data.lead_id} received! Our AI workflow has logged your inquiry and prepared a personalized follow-up.`;
+        alertBox.classList.remove("hidden");
+        e.target.reset();
+      } catch (err) {
+        alertBox.className = "alert error";
+        alertBox.textContent = `Error: ${err.message}`;
+        alertBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Request";
+      }
+    });
+
+    checkHealth();
+
+    // Subtle animated node-network in the hero background
+    (function initHeroCanvas() {
+      const canvas = document.getElementById("hero-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w, h, nodes;
+
+      function resize() {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+        nodes = Array.from({ length: 28 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 1.2,
+        }));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(191, 219, 254, 0.7)";
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(147, 197, 253, ${(1 - dist / 130) * 0.25})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      tick();
+    })();
+  </script>
+</body>
+</html>

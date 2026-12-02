@@ -1,0 +1,38 @@
+[
+  {
+    "id": "about_codenixia",
+    "topic": "About Codenixia & Contact Info",
+    "keywords": ["codenixia", "about", "company", "pune", "bengaluru", "address", "location", "contact", "phone", "email", "office", "hinjewadi", "website", "rostris"],
+    "content": "Codenixia (www.codenixia.com, powered by Rostris Verse Private Limited) is a futuristic EdTech platform based in Bengaluru and Pune with 25+ years of corporate training experience. Tagline: 'Code to Cosmic Intelligence'. Head Office (Pune): YB Legacy, 6th Floor, #603, Marunji Road, Hinjewadi Phase 1, Rajiv Gandhi Infotech Park, Pune, Maharashtra - 411057, India. Email: info@codenixia.com | Phone: +91-9135069000."
+  },
+  {
+    "id": "course_categories",
+    "topic": "Course Categories & Domains",
+    "keywords": ["course", "courses", "categories", "domains", "syllabus", "curriculum", "linux", "cloud", "devops", "mlops", "ai", "data", "science", "networking", "programming", "fullstack", "cybersecurity", "digital", "marketing"],
+    "content": "Codenixia offers online courses across 8 categories: DevOps & MLOps (25 courses), Programming & Fullstack (18 courses), Linux & Cloud (9 courses), AI & Data Science (9 courses), Internship Programs (9 courses), Cybersecurity (9 courses), Digital Marketing (4 courses), and Networking & IT (3 courses)."
+  },
+  {
+    "id": "featured_courses_and_fees",
+    "topic": "Featured Courses & Exact Fees",
+    "keywords": ["fee", "fees", "price", "pricing", "cost", "discount", "devops", "aws", "cloudforge", "android", "seo", "marketing", "analytics", "hours", "duration"],
+    "content": "Popular Codenixia courses with current pricing include: (1) Master in DevOps Engineering - 6 Month Internship Program (150 hours): Rs. 16,000 (original Rs. 24,000); (2) Codenixia CloudForge - AWS Cloud Foundations (24 hours): Rs. 1,499 (original Rs. 6,999); (3) Kickstart App Mastery - Build Your First Android App in 30 Days: Rs. 2,999 (original Rs. 4,999); (4) SEO & Content Marketing (5h 15m): Rs. 6,999; (5) Social Media & Paid Advertising (35 hours): Rs. 6,999; (6) Email Marketing & Web Analytics (28 hours): Rs. 6,999."
+  },
+  {
+    "id": "internship_programs",
+    "topic": "Internship Programs (45-Day Free, 6-Month & AI/LLM)",
+    "keywords": ["internship", "internships", "45", "days", "free", "6-month", "ai", "llm", "automation", "certificate", "capstone", "assessment"],
+    "content": "Codenixia offers structured, project-driven internships: (1) 45-Day Free Foundation Internships in IT & Cloud Technologies, Web Development, and Digital Marketing & Analytics; (2) Master in DevOps Engineering 6-Month Internship Program (Linux, AWS, Docker, Jenkins, CI/CD, and capstone projects); and (3) AI / LLM / Automation Internship Program focusing on LLM chatbots, RAG pipelines, automated workflows, and cloud deployment. Programs include live sessions, recorded backups, and completion certificates."
+  },
+  {
+    "id": "webinars_and_corporate",
+    "topic": "Webinars, Corporate Training & Career Guidance",
+    "keywords": ["webinar", "webinars", "kubernetes", "docker", "linux", "mlops", "corporate", "business", "upskilling", "career", "guidance", "automation", "services"],
+    "content": "Codenixia hosts live technical webinars (Mastering DevOps Engineering, Linux Unlocked, Kubernetes in Action, AI Meets DevOps / MLOps) and delivers corporate upskilling, career mentorship, and practical AI/DevOps automation solutions. Learners can also apply as students or register as instructors via codenixia.com."
+  },
+  {
+    "id": "enrollment_and_forms",
+    "topic": "Enrollment, Registration & Lead Form",
+    "keywords": ["apply", "enroll", "join", "register", "form", "fill", "demo", "consultation", "book", "membership", "support"],
+    "content": "To enroll in a course, apply for an internship, register for a webinar, or request corporate training, users can fill out the Lead Capture Form right here in chat (using the quick form button) or in the 'Lead Capture Form' tab. Submitted details are saved in SQLite and processed by our automated AI qualification and email follow-up workflow."
+  }
+]
