@@ -1,30 +1,70 @@
 # Codenixia AI-Powered Business Automation Assistant
 
-Built for the **Codenixia Round-1 Practical Assessment (AI / LLM / Automation Internship Program)**. Designed as a production-style Codenixia portal (`Code to Cosmic Intelligence`) with a RAG-grounded AI Counselor, consultation/enrollment form, SQLite database, background automation pipeline, and passcode-protected Admin Portal.
+An end-to-end AI counselor and automated lead management platform built for **Codenixia**. It combines a Retrieval-Augmented Generation (RAG) assistant, multi-channel lead capture, asynchronous AI lead qualification and follow-up drafting, relational audit logging, and a passcode-protected operations dashboard.
 
-## Mandatory Modules Implemented
+## What It Solves
 
-| Module | Implementation |
-|---|---|
-| **AI Assistant / Chatbot** | Google Gemini (`gemini-3.5-flash-lite`) + pure-Python TF-IDF RAG over `data/knowledge_base.json` (real Codenixia courses, pricing, Pune contacts) |
-| **Lead Capture System** | Public website application/callback form + Inline Quick Apply form inside the chatbot (`POST /api/leads`) |
-| **Data Storage** | SQLite (`data/assistant.db`) storing `leads`, `chat_messages`, `automation_logs`, and `email_outbox` + CSV export |
-| **Automation Workflow** | FastAPI `BackgroundTasks` pipeline: AI lead priority & email draft -> SMTP / Outbox dispatch -> optional Webhook + audit logs |
-| **Dashboard / Admin View** | Dedicated `/admin` portal protected by `ADMIN_PASSCODE` (401 without passcode) showing KPIs, leads table, email modal, automation logs, chat activity, CSV export |
-| **Deployment** | Ready for Render (`render.yaml`) and Docker (`Dockerfile`) |
+Prospective learners and businesses exploring technical programs or enterprise services often wait hours for manual responses, while admissions and sales teams spend repetitive effort qualifying inquiries and drafting initial replies. This project automates the full funnel from first question to triaged lead:
 
-## Quick Setup
+1. **Grounded AI Counseling** — Answers questions about Codenixia programs, pricing, timelines, and Pune office contacts using Google Gemini (`gemini-3.5-flash-lite`) grounded via TF-IDF cosine-similarity retrieval over `data/knowledge_base.json`.
+2. **Seamless Lead Capture** — Collects inquiries through both a structured consultation/application form and an inline quick-apply prompt triggered inside the AI chat when a visitor expresses enrollment intent.
+3. **Automated Triage & Email Drafting** — Runs an asynchronous FastAPI background pipeline on every new lead to assign priority (`HIGH` / `MEDIUM` / `LOW`), generate a personalized follow-up email draft, dispatch via SMTP or log to the database outbox, and optionally trigger an external webhook.
+4. **Relational Storage & Export** — Persists `leads`, `chat_messages`, `automation_logs`, and `email_outbox` in SQLite (`data/assistant.db`) with CSV export support.
+5. **Passcode-Gated Admin Console** — Exposes an operations view at `/admin` (authenticated via `ADMIN_PASSCODE`) for inspecting KPIs, reviewing AI-drafted emails, re-running automation pipelines, updating lead statuses, and auditing logs.
 
-```bash
-python -m venv venv
-.\venv\Scripts\Activate.ps1   # Windows PowerShell
-pip install -r requirements.txt
-cp .env.example .env           # Add GEMINI_API_KEY and ADMIN_PASSCODE
-uvicorn app.main:app --reload
+## Tech Stack
+
+- **Backend:** Python, FastAPI, Uvicorn
+- **AI & Retrieval:** Google Gemini REST API (`httpx`), Pure-Python TF-IDF RAG
+- **Database:** SQLite (`sqlite3`)
+- **Frontend:** HTML, CSS, JavaScript
+- **Deployment:** Docker (`Dockerfile`), Render (`render.yaml`)
+
+## Project Structure
+
+```text
+codenixia-project/
+├── app/
+│   ├── main.py           # FastAPI application, public/admin routes, auth middleware
+│   ├── config.py         # Environment configuration loader
+│   ├── database.py       # SQLite schema initialization & CRUD helpers
+│   ├── rag.py            # TF-IDF retriever over the knowledge base
+│   ├── llm.py            # Gemini chat & structured lead-qualification integration
+│   └── automation.py     # Background triage, email dispatch & webhook workflow
+├── data/
+│   └── knowledge_base.json
+├── docs/
+│   ├── architecture.md
+│   └── INTERVIEW_AND_DEMO_GUIDE.md
+├── static/
+│   ├── index.html        # Multi-view public portal & AI counselor UI
+│   └── admin.html        # Passcode-protected admin operations dashboard
+├── tests/
+│   └── smoke_test.py
+├── Dockerfile
+├── render.yaml
+├── requirements.txt
+└── .env.example
 ```
 
-- **Public Portal:** `http://127.0.0.1:8000`
-- **Admin Portal:** `http://127.0.0.1:8000/admin` (Demo Passcode: `codenixia2026` or set `ADMIN_PASSCODE` in `.env`)
-- **API Docs:** `http://127.0.0.1:8000/docs`
+## Setup & Configuration
 
-See [docs/architecture.md](docs/architecture.md) for the complete system architecture diagram.
+1. **Create a virtual environment and install dependencies:**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate        # macOS / Linux
+   .\venv\Scripts\Activate.ps1     # Windows PowerShell
+   pip install -r requirements.txt
+   ```
+
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env` and set your credentials (`GEMINI_API_KEY`, `ADMIN_PASSCODE`, and optional SMTP or webhook settings).
+
+3. **Run the application:**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the system architecture diagram and component flow.
