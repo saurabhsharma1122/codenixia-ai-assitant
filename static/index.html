@@ -486,7 +486,7 @@
     .chip:hover { background: #dbeafe; }
 
     .chat-box {
-      height: 430px;
+      height: 480px;
       overflow-y: auto;
       background: var(--subtle);
       border: 1px solid var(--border);
@@ -503,13 +503,29 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg { max-width: 85%; display: flex; flex-direction: column; gap: 4px; animation: msgPop 0.2s ease-out; }
+    .msg { max-width: 88%; display: flex; flex-direction: column; gap: 4px; animation: msgPop 0.2s ease-out; }
     .msg-user { align-self: flex-end; align-items: flex-end; }
     .msg-assistant { align-self: flex-start; align-items: flex-start; }
 
-    .msg-bubble { padding: 11px 14px; border-radius: 12px; font-size: 13.5px; white-space: pre-wrap; }
-    .msg-user .msg-bubble { background: var(--navy); color: #fff; border-bottom-right-radius: 3px; }
-    .msg-assistant .msg-bubble { background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+    .msg-bubble { padding: 12px 15px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+    .msg-user .msg-bubble { background: var(--navy); color: #fff; border-bottom-right-radius: 3px; white-space: pre-wrap; }
+    .msg-assistant .msg-bubble { background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 3px; white-space: normal; }
+    .msg-assistant .msg-bubble p { margin: 0 0 8px; }
+    .msg-assistant .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-assistant .msg-bubble h4 { margin: 8px 0 6px; font-size: 13.5px; color: var(--navy); }
+    .msg-assistant .msg-bubble h4:first-child { margin-top: 0; }
+    .msg-assistant .msg-bubble ul,
+    .msg-assistant .msg-bubble ol { margin: 6px 0 8px; padding-left: 20px; }
+    .msg-assistant .msg-bubble li { margin: 4px 0; }
+    .msg-assistant .msg-bubble ul.sub-list { margin: 4px 0 6px; padding-left: 18px; color: var(--text-2); }
+    .msg-assistant .msg-bubble code {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
 
     .msg-meta { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
@@ -1014,13 +1030,97 @@
     const chatForm = document.getElementById("chat-form");
     const chatInput = document.getElementById("chat-input");
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInlineMarkdown(escapedLine) {
+      return escapedLine
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+    }
+
+    function renderChatMarkdown(rawText) {
+      const lines = escapeHtml(rawText).replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inOl = false;
+      let olLiOpen = false;
+      let inSubUl = false;
+      let inUl = false;
+
+      const closeLists = () => {
+        if (inSubUl) { html += "</ul>"; inSubUl = false; }
+        if (olLiOpen) { html += "</li>"; olLiOpen = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+        if (inUl) { html += "</ul>"; inUl = false; }
+      };
+
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+        if (headingMatch) {
+          closeLists();
+          html += `<h4>${formatInlineMarkdown(headingMatch[1])}</h4>`;
+          continue;
+        }
+
+        const olMatch = rawLine.match(/^\s*\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (inSubUl) { html += "</ul>"; inSubUl = false; }
+          if (olLiOpen) { html += "</li>"; olLiOpen = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${formatInlineMarkdown(olMatch[1])}`;
+          olLiOpen = true;
+          continue;
+        }
+
+        const ulMatch = rawLine.match(/^(\s*)[-*]\s+(.+)$/);
+        if (ulMatch) {
+          const isIndented = ulMatch[1].length > 0;
+          if (inOl && olLiOpen && isIndented) {
+            if (!inSubUl) { html += '<ul class="sub-list">'; inSubUl = true; }
+            html += `<li>${formatInlineMarkdown(ulMatch[2])}</li>`;
+          } else {
+            if (inSubUl) { html += "</ul>"; inSubUl = false; }
+            if (olLiOpen) { html += "</li>"; olLiOpen = false; }
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (!inUl) { html += "<ul>"; inUl = true; }
+            html += `<li>${formatInlineMarkdown(ulMatch[2])}</li>`;
+          }
+          continue;
+        }
+
+        closeLists();
+        html += `<p>${formatInlineMarkdown(trimmed)}</p>`;
+      }
+
+      closeLists();
+      return html || "<p></p>";
+    }
+
     function addChatMessage(role, text, meta = {}) {
       const msg = document.createElement("div");
       msg.className = `msg msg-${role}`;
 
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
-      bubble.textContent = text;
+      if (role === "assistant") {
+        bubble.innerHTML = renderChatMarkdown(text);
+      } else {
+        bubble.textContent = text;
+      }
       msg.appendChild(bubble);
 
       if (role === "assistant" && (meta.matched_topics?.length || meta.suggest_lead_capture)) {

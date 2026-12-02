@@ -104,7 +104,7 @@ def generate_chat_response(
         "Answer clearly, concisely, and professionally using ONLY the verified Codenixia "
         "knowledge context below when stating facts about programs, pricing, services, or location.\n"
         "If the user wants to enroll, apply, or submit details, encourage them to use the "
-        "'Fill Quick Form Here' button or the 'Lead Capture Form' tab.\n"
+        "'Quick Apply in Chat' button below your reply or switch to the 'Apply & Contact' tab.\n"
         "Do not invent unverified claims.\n\n"
         f"VERIFIED KNOWLEDGE CONTEXT:\n{context_block}\n\n"
         f"RECENT CONVERSATION:\n{history_block}"
