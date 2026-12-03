@@ -18,13 +18,13 @@ from app.database import (
     get_all_leads,
     get_automation_logs,
     get_chat_history,
-    get_connection,
     get_dashboard_stats,
     get_email_outbox,
     get_lead_by_id,
     get_recent_chat_activity,
     init_db,
     save_chat_message,
+    update_lead_status as db_update_lead_status,
 )
 from app.llm import generate_chat_response
 from app.rag import retrieve_context
@@ -105,11 +105,18 @@ def health_check():
         settings.GEMINI_API_KEY and settings.GEMINI_API_KEY != "your_gemini_api_key_here"
     )
     smtp_ready = bool(settings.SMTP_USER and settings.SMTP_PASSWORD)
+    email_ready = bool(
+        (settings.BREVO_API_KEY and settings.BREVO_SENDER_EMAIL)
+        or settings.RESEND_API_KEY
+        or smtp_ready
+    )
     return {
         "status": "ok",
         "app_name": settings.APP_NAME,
+        "database_backend": "postgresql" if settings.DATABASE_URL else "sqlite",
         "gemini_configured": gemini_ready,
         "gemini_model": settings.GEMINI_MODEL,
+        "email_configured": email_ready,
         "smtp_configured": smtp_ready,
         "webhook_configured": bool(settings.WEBHOOK_URL),
     }
@@ -210,8 +217,7 @@ def update_lead_status(lead_id: int, payload: LeadStatusUpdate):
     lead = get_lead_by_id(lead_id)
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found.")
-    with get_connection() as conn:
-        conn.execute("UPDATE leads SET status = ? WHERE id = ?", (payload.status, lead_id))
+    db_update_lead_status(lead_id, payload.status)
     return {"lead_id": lead_id, "status": payload.status}
 
 

@@ -1,4 +1,4 @@
-"""SQLite persistence layer for leads, chat history, automation logs, and outbox."""
+"""Dual SQLite / PostgreSQL persistence layer for leads, chat history, automation logs, and outbox."""
 
 import sqlite3
 from contextlib import contextmanager
@@ -7,19 +7,45 @@ from typing import Any, Iterator
 
 from app.config import settings
 
+_pg_initialized = False
+
 
 def utc_now_iso() -> str:
     """Return an ISO-8601 UTC timestamp string."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
-def _ensure_tables(conn: sqlite3.Connection) -> None:
+def _is_postgres() -> bool:
+    """Return True when DATABASE_URL is configured for PostgreSQL."""
+    return bool(settings.DATABASE_URL)
+
+
+def _q(sql: str) -> str:
+    """Adapt SQLite ? placeholders to PostgreSQL %s when running on Postgres."""
+    return sql.replace("?", "%s") if _is_postgres() else sql
+
+
+def _execute(conn: Any, sql: str, params: tuple[Any, ...] = ()) -> Any:
+    """Execute a parameterized query against the active database backend."""
+    return conn.execute(_q(sql), params)
+
+
+def _insert_and_get_id(conn: Any, sql: str, params: tuple[Any, ...]) -> int:
+    """Insert a row and return its generated primary key ID on both SQLite and Postgres."""
+    if _is_postgres():
+        row = _execute(conn, f"{sql.rstrip()} RETURNING id", params).fetchone()
+        return int(row["id"])
+    cursor = _execute(conn, sql, params)
+    return int(cursor.lastrowid)
+
+
+def _ensure_tables(conn: Any) -> None:
     """Create all required tables if they do not yet exist."""
-    cursor = conn.cursor()
-    cursor.execute(
-        """
+    id_col = "SERIAL PRIMARY KEY" if _is_postgres() else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    statements = [
+        f"""
         CREATE TABLE IF NOT EXISTS leads (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {id_col},
             name TEXT NOT NULL,
             email TEXT NOT NULL,
             phone TEXT DEFAULT '',
@@ -34,24 +60,20 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
             status TEXT DEFAULT 'NEW',
             created_at TEXT NOT NULL
         )
-        """
-    )
-    cursor.execute(
-        """
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS chat_messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {id_col},
             session_id TEXT NOT NULL,
             role TEXT NOT NULL,
             content TEXT NOT NULL,
             matched_topics TEXT DEFAULT '',
             created_at TEXT NOT NULL
         )
-        """
-    )
-    cursor.execute(
-        """
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS automation_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {id_col},
             lead_id INTEGER,
             workflow_name TEXT NOT NULL,
             step_name TEXT NOT NULL,
@@ -60,12 +82,10 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
             created_at TEXT NOT NULL,
             FOREIGN KEY (lead_id) REFERENCES leads (id)
         )
-        """
-    )
-    cursor.execute(
-        """
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS email_outbox (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {id_col},
             lead_id INTEGER,
             recipient_email TEXT NOT NULL,
             subject TEXT NOT NULL,
@@ -74,14 +94,36 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
             created_at TEXT NOT NULL,
             FOREIGN KEY (lead_id) REFERENCES leads (id)
         )
-        """
-    )
+        """,
+    ]
+    for stmt in statements:
+        conn.execute(stmt)
     conn.commit()
 
 
 @contextmanager
-def get_connection() -> Iterator[sqlite3.Connection]:
-    """Yield a SQLite connection with dictionary-style row access."""
+def get_connection() -> Iterator[Any]:
+    """Yield a database connection (PostgreSQL if DATABASE_URL is set, else SQLite)."""
+    global _pg_initialized
+
+    if _is_postgres():
+        import psycopg
+        from psycopg.rows import dict_row
+
+        conn = psycopg.connect(settings.DATABASE_URL, row_factory=dict_row)
+        if not _pg_initialized:
+            _ensure_tables(conn)
+            _pg_initialized = True
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
     settings.DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     db_missing = not settings.DATABASE_PATH.exists() or settings.DATABASE_PATH.stat().st_size == 0
     conn = sqlite3.connect(str(settings.DATABASE_PATH), check_same_thread=False)
@@ -91,20 +133,26 @@ def get_connection() -> Iterator[sqlite3.Connection]:
     try:
         yield conn
         conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()
 
 
 def init_db() -> None:
-    """Create SQLite tables on startup and seed one initial demo lead if empty."""
+    """Create database tables on startup and seed one initial demo lead if empty."""
+    global _pg_initialized
     with get_connection() as conn:
         _ensure_tables(conn)
-        cursor = conn.cursor()
+        if _is_postgres():
+            _pg_initialized = True
 
-        count = cursor.execute("SELECT COUNT(*) FROM leads").fetchone()[0]
+        count = int(_execute(conn, "SELECT COUNT(*) AS cnt FROM leads").fetchone()["cnt"])
         if count == 0:
             now = utc_now_iso()
-            cursor.execute(
+            sample_lead_id = _insert_and_get_id(
+                conn,
                 """
                 INSERT INTO leads (
                     name, email, phone, organization, interest, message, source,
@@ -127,8 +175,8 @@ def init_db() -> None:
                     now,
                 ),
             )
-            sample_lead_id = cursor.lastrowid
-            cursor.execute(
+            _execute(
+                conn,
                 """
                 INSERT INTO automation_logs (lead_id, workflow_name, step_name, status, details, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -142,7 +190,8 @@ def init_db() -> None:
                     now,
                 ),
             )
-            cursor.execute(
+            _execute(
+                conn,
                 """
                 INSERT INTO automation_logs (lead_id, workflow_name, step_name, status, details, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -156,7 +205,8 @@ def init_db() -> None:
                     now,
                 ),
             )
-            cursor.execute(
+            _execute(
+                conn,
                 """
                 INSERT INTO email_outbox (lead_id, recipient_email, subject, body, delivery_mode, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -183,14 +233,14 @@ def create_lead(
 ) -> int:
     """Insert a new lead and return its generated row ID."""
     with get_connection() as conn:
-        cursor = conn.execute(
+        return _insert_and_get_id(
+            conn,
             """
             INSERT INTO leads (name, email, phone, organization, interest, message, source, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (name, email, phone, organization, interest, message, source, utc_now_iso()),
         )
-        return int(cursor.lastrowid)
 
 
 def update_lead_ai_fields(
@@ -203,7 +253,8 @@ def update_lead_ai_fields(
 ) -> None:
     """Update AI qualification results and workflow status on a lead."""
     with get_connection() as conn:
-        conn.execute(
+        _execute(
+            conn,
             """
             UPDATE leads
             SET ai_priority = ?, ai_intent = ?, ai_summary = ?, ai_draft_reply = ?, status = ?
@@ -213,18 +264,24 @@ def update_lead_ai_fields(
         )
 
 
+def update_lead_status(lead_id: int, status: str) -> None:
+    """Update a lead's CRM status."""
+    with get_connection() as conn:
+        _execute(conn, "UPDATE leads SET status = ? WHERE id = ?", (status, lead_id))
+
+
 def get_lead_by_id(lead_id: int) -> dict[str, Any] | None:
     """Fetch a single lead record by ID."""
     with get_connection() as conn:
-        row = conn.execute("SELECT * FROM leads WHERE id = ?", (lead_id,)).fetchone()
+        row = _execute(conn, "SELECT * FROM leads WHERE id = ?", (lead_id,)).fetchone()
         return dict(row) if row else None
 
 
 def get_all_leads(limit: int = 100) -> list[dict[str, Any]]:
     """Return newest leads first."""
     with get_connection() as conn:
-        rows = conn.execute(
-            "SELECT * FROM leads ORDER BY id DESC LIMIT ?", (limit,)
+        rows = _execute(
+            conn, "SELECT * FROM leads ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
         return [dict(r) for r in rows]
 
@@ -234,7 +291,8 @@ def save_chat_message(
 ) -> None:
     """Persist a user or assistant chat turn."""
     with get_connection() as conn:
-        conn.execute(
+        _execute(
+            conn,
             """
             INSERT INTO chat_messages (session_id, role, content, matched_topics, created_at)
             VALUES (?, ?, ?, ?, ?)
@@ -246,7 +304,8 @@ def save_chat_message(
 def get_chat_history(session_id: str, limit: int = 10) -> list[dict[str, Any]]:
     """Fetch recent turns for a chat session in chronological order."""
     with get_connection() as conn:
-        rows = conn.execute(
+        rows = _execute(
+            conn,
             """
             SELECT role, content, matched_topics, created_at
             FROM chat_messages
@@ -262,7 +321,8 @@ def get_chat_history(session_id: str, limit: int = 10) -> list[dict[str, Any]]:
 def get_recent_chat_activity(limit: int = 20) -> list[dict[str, Any]]:
     """Return recent user-assistant chat turns for Admin Dashboard monitoring."""
     with get_connection() as conn:
-        rows = conn.execute(
+        rows = _execute(
+            conn,
             """
             SELECT id, session_id, role, content, matched_topics, created_at
             FROM chat_messages
@@ -281,9 +341,10 @@ def log_automation_step(
     status: str,
     details: str,
 ) -> None:
-    """Record each automation workflow step for auditability in the dashboard."""
+    """Record each automation workflow step for auditability."""
     with get_connection() as conn:
-        conn.execute(
+        _execute(
+            conn,
             """
             INSERT INTO automation_logs (lead_id, workflow_name, step_name, status, details, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -301,7 +362,8 @@ def save_outbox_email(
 ) -> None:
     """Record every generated/sent email notification."""
     with get_connection() as conn:
-        conn.execute(
+        _execute(
+            conn,
             """
             INSERT INTO email_outbox (lead_id, recipient_email, subject, body, delivery_mode, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -313,8 +375,8 @@ def save_outbox_email(
 def get_automation_logs(limit: int = 100) -> list[dict[str, Any]]:
     """Return latest automation execution logs."""
     with get_connection() as conn:
-        rows = conn.execute(
-            "SELECT * FROM automation_logs ORDER BY id DESC LIMIT ?", (limit,)
+        rows = _execute(
+            conn, "SELECT * FROM automation_logs ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
         return [dict(r) for r in rows]
 
@@ -322,8 +384,8 @@ def get_automation_logs(limit: int = 100) -> list[dict[str, Any]]:
 def get_email_outbox(limit: int = 50) -> list[dict[str, Any]]:
     """Return latest automated emails."""
     with get_connection() as conn:
-        rows = conn.execute(
-            "SELECT * FROM email_outbox ORDER BY id DESC LIMIT ?", (limit,)
+        rows = _execute(
+            conn, "SELECT * FROM email_outbox ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
         return [dict(r) for r in rows]
 
@@ -331,30 +393,31 @@ def get_email_outbox(limit: int = 50) -> list[dict[str, Any]]:
 def get_dashboard_stats() -> dict[str, Any]:
     """Compute top-level KPI metrics and priority breakdown for the Admin Dashboard."""
     with get_connection() as conn:
-        total_leads = conn.execute("SELECT COUNT(*) FROM leads").fetchone()[0]
-        hot_leads = conn.execute(
-            "SELECT COUNT(*) FROM leads WHERE ai_priority = 'HOT'"
-        ).fetchone()[0]
-        warm_leads = conn.execute(
-            "SELECT COUNT(*) FROM leads WHERE ai_priority = 'WARM'"
-        ).fetchone()[0]
-        cold_leads = conn.execute(
-            "SELECT COUNT(*) FROM leads WHERE ai_priority = 'COLD'"
-        ).fetchone()[0]
-        total_chats = conn.execute(
-            "SELECT COUNT(*) FROM chat_messages WHERE role = 'user'"
-        ).fetchone()[0]
-        total_automations = conn.execute(
-            "SELECT COUNT(*) FROM automation_logs WHERE status = 'SUCCESS'"
-        ).fetchone()[0]
-        interest_rows = conn.execute(
+        total_leads = _execute(conn, "SELECT COUNT(*) AS cnt FROM leads").fetchone()["cnt"]
+        hot_leads = _execute(
+            conn, "SELECT COUNT(*) AS cnt FROM leads WHERE ai_priority = 'HOT'"
+        ).fetchone()["cnt"]
+        warm_leads = _execute(
+            conn, "SELECT COUNT(*) AS cnt FROM leads WHERE ai_priority = 'WARM'"
+        ).fetchone()["cnt"]
+        cold_leads = _execute(
+            conn, "SELECT COUNT(*) AS cnt FROM leads WHERE ai_priority = 'COLD'"
+        ).fetchone()["cnt"]
+        total_chats = _execute(
+            conn, "SELECT COUNT(*) AS cnt FROM chat_messages WHERE role = 'user'"
+        ).fetchone()["cnt"]
+        total_automations = _execute(
+            conn, "SELECT COUNT(*) AS cnt FROM automation_logs WHERE status = 'SUCCESS'"
+        ).fetchone()["cnt"]
+        interest_rows = _execute(
+            conn,
             """
-            SELECT interest, COUNT(*) as count
+            SELECT interest, COUNT(*) AS count
             FROM leads
             GROUP BY interest
             ORDER BY count DESC
             LIMIT 5
-            """
+            """,
         ).fetchall()
         return {
             "total_leads": int(total_leads),
