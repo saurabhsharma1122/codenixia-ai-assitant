@@ -172,7 +172,7 @@
   <header class="topbar">
     <div>
       <h1>Codenixia Admin Portal</h1>
-      <p>Protected Console &bull; SQLite Leads, AI Qualification, Automation Logs &amp; Chat Activity</p>
+      <p>Protected Console &bull; SQLite Leads, AI Qualification, Email Outbox &amp; Chat Activity</p>
     </div>
     <div class="topbar-actions">
       <a class="btn btn-light btn-sm" href="/">&larr; Public Website</a>
@@ -186,7 +186,7 @@
       <div class="card-header">
         <div>
           <h2>Admin Sign In</h2>
-          <p>Enter the admin passcode to view leads, automation logs, and outbox emails.</p>
+          <p>Enter the admin passcode to view leads, outbox emails, and chat activity.</p>
         </div>
       </div>
       <form id="login-form">
@@ -248,37 +248,22 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Automation Execution Logs</h2>
-            <p>Step-by-step audit trail (SQLite: <code>automation_logs</code>)</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Lead</th><th>Step</th><th>Status</th><th>Details</th></tr></thead>
-            <tbody id="logs-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
             <h2>Automated Email Outbox</h2>
             <p>Personalized follow-up emails (SQLite: <code>email_outbox</code>)</p>
           </div>
         </div>
         <div id="outbox-list" class="feed-list"></div>
       </div>
-    </div>
 
-    <div class="card" style="margin-top:20px;">
-      <div class="card-header">
-        <div>
-          <h2>Recent Chatbot Activity</h2>
-          <p>Visitor questions &amp; RAG topics retrieved (SQLite: <code>chat_messages</code>)</p>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Recent Chatbot Activity</h2>
+            <p>Visitor questions &amp; RAG topics retrieved (SQLite: <code>chat_messages</code>)</p>
+          </div>
         </div>
+        <div id="chat-activity-list" class="feed-list"></div>
       </div>
-      <div id="chat-activity-list" class="feed-list"></div>
     </div>
   </main>
 
@@ -341,7 +326,6 @@
       document.getElementById("kpi-auto").textContent = data.stats.total_automations;
 
       renderLeads(data.leads);
-      renderLogs(data.automation_logs);
       renderOutbox(data.email_outbox);
       renderChatActivity(data.chat_activity || []);
 
@@ -421,23 +405,6 @@
           await loadDashboard();
         })
       );
-    }
-
-    function renderLogs(logs) {
-      const tbody = document.getElementById("logs-tbody");
-      tbody.innerHTML = logs.length
-        ? logs
-            .map(
-              (log) => `
-              <tr>
-                <td>#${log.lead_id ?? "-"}</td>
-                <td><strong>${escapeHtml(log.step_name)}</strong><span class="subtext">${escapeHtml(log.created_at)}</span></td>
-                <td><span class="badge badge-${escapeHtml(log.status)}">${escapeHtml(log.status)}</span></td>
-                <td>${escapeHtml(log.details)}</td>
-              </tr>`
-            )
-            .join("")
-        : '<tr><td colspan="4" class="empty-cell">No logs yet.</td></tr>';
     }
 
     function renderOutbox(emails) {
