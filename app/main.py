@@ -107,6 +107,7 @@ def health_check():
     smtp_ready = bool(settings.SMTP_USER and settings.SMTP_PASSWORD)
     email_ready = bool(
         (settings.BREVO_API_KEY and settings.BREVO_SENDER_EMAIL)
+        or settings.GMAIL_SCRIPT_URL
         or settings.RESEND_API_KEY
         or smtp_ready
     )

@@ -32,6 +32,7 @@ class Settings:
     BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "").strip()
     BREVO_SENDER_EMAIL: str = os.getenv("BREVO_SENDER_EMAIL", "").strip()
     BREVO_SENDER_NAME: str = os.getenv("BREVO_SENDER_NAME", "Codenixia AI").strip()
+    GMAIL_SCRIPT_URL: str = os.getenv("GMAIL_SCRIPT_URL", "").strip()
 
     # Optional: Live SMTP notifications (local or paid hosts)
     SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()

@@ -98,9 +98,35 @@ def _send_resend_email(
             timeout=10.0,
         )
         resp.raise_for_status()
-        return "RESEND_LIVE", f"Live email sent via Resend HTTPS API to {', '.join(recipients)}."
+        mode = "RESEND_ADMIN_ONLY" if (using_sandbox_sender and settings.NOTIFY_TO_EMAIL) else "RESEND_LIVE"
+        return mode, f"Live email sent via Resend HTTPS API to {', '.join(recipients)}."
     except Exception as exc:
         return "OUTBOX_LOG", f"Resend API error ({type(exc).__name__}); preserved in Email Outbox log."
+
+
+def _send_gmail_script(
+    lead: dict[str, Any], subject: str, body: str
+) -> tuple[str, str]:
+    """Send personalized email to user via Google Apps Script Gmail Web App over HTTPS."""
+    payload: dict[str, Any] = {
+        "to": lead["email"],
+        "subject": subject,
+        "body": body,
+    }
+    if settings.NOTIFY_TO_EMAIL and settings.NOTIFY_TO_EMAIL != lead["email"]:
+        payload["bcc"] = settings.NOTIFY_TO_EMAIL
+
+    try:
+        resp = httpx.post(
+            settings.GMAIL_SCRIPT_URL,
+            json=payload,
+            follow_redirects=True,
+            timeout=15.0,
+        )
+        resp.raise_for_status()
+        return "GMAIL_LIVE", f"Personalized email sent via Gmail Web App to {lead['email']}."
+    except Exception as exc:
+        return "OUTBOX_LOG", f"Gmail Script error ({type(exc).__name__}); preserved in Email Outbox log."
 
 
 def _send_smtp_email(to_email: str, subject: str, body: str) -> tuple[str, str]:
@@ -127,9 +153,11 @@ def _send_smtp_email(to_email: str, subject: str, body: str) -> tuple[str, str]:
 def _dispatch_email(
     lead: dict[str, Any], ai_result: dict[str, str]
 ) -> tuple[str, str]:
-    """Dispatch email via Brevo HTTPS API, Resend HTTPS API, SMTP, or Outbox fallback."""
+    """Dispatch email via Brevo, Google Apps Script, Resend, SMTP, or Outbox fallback."""
     if settings.BREVO_API_KEY and settings.BREVO_SENDER_EMAIL:
         return _send_brevo_email(lead, ai_result["email_subject"], ai_result["email_body"])
+    if settings.GMAIL_SCRIPT_URL:
+        return _send_gmail_script(lead, ai_result["email_subject"], ai_result["email_body"])
     if settings.RESEND_API_KEY:
         return _send_resend_email(lead, ai_result)
     if settings.SMTP_USER and settings.SMTP_PASSWORD:

@@ -407,6 +407,16 @@
       );
     }
 
+    function formatOutboxBadge(mode) {
+      if (["BREVO_LIVE", "GMAIL_LIVE", "SMTP_LIVE", "RESEND_LIVE"].includes(mode)) {
+        return `<span class="badge badge-SUCCESS">SENT TO USER (${escapeHtml(mode)})</span>`;
+      }
+      if (mode === "RESEND_ADMIN_ONLY") {
+        return `<span class="badge badge-WARM">SENT TO ADMIN ONLY (Sandbox)</span>`;
+      }
+      return `<span class="badge badge-COLD">DRAFT ONLY (${escapeHtml(mode)})</span>`;
+    }
+
     function renderOutbox(emails) {
       const box = document.getElementById("outbox-list");
       box.innerHTML = emails.length
@@ -414,7 +424,10 @@
             .map(
               (m) => `
               <div class="feed-item">
-                <strong>To: ${escapeHtml(m.recipient_email)} (${escapeHtml(m.delivery_mode)})</strong>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                  <strong>To: ${escapeHtml(m.recipient_email)}</strong>
+                  ${formatOutboxBadge(m.delivery_mode)}
+                </div>
                 <span>Subject: ${escapeHtml(m.subject)}</span>
                 <pre>${escapeHtml(m.body)}</pre>
               </div>`
