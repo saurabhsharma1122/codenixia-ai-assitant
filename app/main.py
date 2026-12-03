@@ -89,13 +89,13 @@ def verify_admin(
 @app.get("/", include_in_schema=False)
 def serve_public_site():
     """Serve the public Codenixia AI Business & Admissions Portal."""
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/admin", include_in_schema=False)
 def serve_admin_portal():
     """Serve the separate Admin Console page (protected by login gate)."""
-    return FileResponse(STATIC_DIR / "admin.html")
+    return FileResponse(STATIC_DIR / "admin.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")
